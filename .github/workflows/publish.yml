@@ -1,0 +1,64 @@
+name: Build and Publish AvaloniaEazFixer
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: 9.0.x
+
+    - name: Restore dependencies
+      run: dotnet restore AvaloniaEazFixer/AvaloniaEazFixer.csproj
+
+    - name: Build project
+      run: dotnet build AvaloniaEazFixer/AvaloniaEazFixer.csproj -c Release
+
+    # Publish for Windows
+    - name: Publish Windows 32-bit
+      run: dotnet publish AvaloniaEazFixer/AvaloniaEazFixer.csproj -c Release -r win-x86 --self-contained true /p:PublishSingleFile=true -o x86-win
+
+    - name: Publish Windows 64-bit
+      run: dotnet publish AvaloniaEazFixer/AvaloniaEazFixer.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true -o x64-win
+
+    # Publish for Linux
+    - name: Publish Linux 64-bit
+      run: dotnet publish AvaloniaEazFixer/AvaloniaEazFixer.csproj -c Release -r linux-x64 --self-contained true /p:PublishSingleFile=true -o x64-linux
+
+    - name: Publish Linux 32-bit
+      run: dotnet publish AvaloniaEazFixer/AvaloniaEazFixer.csproj -c Release -r linux-x86 --self-contained true /p:PublishSingleFile=true -o x86-linux
+
+    # Upload artifacts
+    - name: Upload Windows 32-bit
+      uses: actions/upload-artifact@v3
+      with:
+        name: AvaloniaEazFixer-win-x86
+        path: x86-win/AvaloniaEazFixer.exe
+
+    - name: Upload Windows 64-bit
+      uses: actions/upload-artifact@v3
+      with:
+        name: AvaloniaEazFixer-win-x64
+        path: x64-win/AvaloniaEazFixer.exe
+
+    - name: Upload Linux 32-bit
+      uses: actions/upload-artifact@v3
+      with:
+        name: AvaloniaEazFixer-linux-x86
+        path: x86-linux/AvaloniaEazFixer
+
+    - name: Upload Linux 64-bit
+      uses: actions/upload-artifact@v3
+      with:
+        name: AvaloniaEazFixer-linux-x64
+        path: x64-linux/AvaloniaEazFixer
