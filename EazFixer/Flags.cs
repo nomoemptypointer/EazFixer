@@ -1,4 +1,5 @@
-namespace EazFixer {
+namespace EazFixer
+{
     internal class Flags
     {
         public static string InFile;

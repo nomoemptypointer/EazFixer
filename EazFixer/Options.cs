@@ -4,9 +4,7 @@ namespace EazFixer
 {
     class Options
     {
-        [Option("file",
-            Default = false,
-            Required = true)]
+        [Option("file", Default = false, Required = true)]
         public string InFile { get; set; }
 
         [Option("out")]
